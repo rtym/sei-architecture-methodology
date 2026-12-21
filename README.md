@@ -118,7 +118,7 @@ After the plugin is installed, from the plugin directory run:
 bash skills/sei-diagrams/scripts/setup.sh
 ```
 
-Installs `@mermaid-js/mermaid-cli` (+ `@mermaid-js/layout-elk`) locally under the skill and
+Installs `@mermaid-js/mermaid-cli` locally under the skill and
 downloads a headless Chromium once (~150 MB). Needs Node 18+. The versions are pinned by the
 committed `package-lock.json`, so every clone renders identically. **PlantUML** (used for true-UML
 use-case diagrams and canonical C4) needs a Java runtime plus PlantUML itself —
@@ -329,7 +329,7 @@ rationale).
 Writes the source, renders it to PNG, counts its layout defects with
 `skills/sei-diagrams/scripts/diagramlint.py` (each crossing named by its two edges), then opens
 the PNG and checks it against a correctness + legibility checklist — reordering nodes, grouping,
-or switching to ELK layout until crossings are minimal. **Use case diagrams use PlantUML** for true UML glyphs (stick-figure actors, ellipse use
+or switching the layout engine until crossings are minimal. **Use case diagrams use PlantUML** for true UML glyphs (stick-figure actors, ellipse use
 cases, boundary rectangle, dashed `<<include>>` / `<<extend>>`):
 
 ![Use case diagram — UC-3](examples/personal-finance-tracker-plantuml/drivers/use-cases/diagrams/UC-3.png)

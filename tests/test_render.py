@@ -129,6 +129,30 @@ if "mermaid" in engines:
         rc, out = sh(sys.executable, LINT, "bad.mmd", cwd=work)
         check("a source that does not compile exits 2 with the renderer's error", rc == 2 and "render failed" in out)
 
+        # ----- the layout engine: Mermaid's own ELK is the default, Dagre is opt-in -----
+        # No package beside the Mermaid CLI provides a layout. If a renderer update moves ELK out
+        # of Mermaid again, the default changes or `layout: elk` stops matching it, and this says so.
+        import re
+
+        def edge_paths(name: str) -> list[str]:
+            svg = (work / "layout" / f"{name}.svg").read_text() if (work / "layout" / f"{name}.svg").is_file() else ""
+            return [m.group(1) for m in re.finditer(r'<path[^>]*class="[^"]*flowchart-link[^"]*"[^>]*>', svg)
+                    for m in [re.search(r' d="([^"]+)"', m.group(0))] if m]
+
+        graph = CROSSED + '  e["Gateway"]\n  e --> a\n  e --> b\n'
+        (work / "default.mmd").write_text(graph)
+        for engine in ("elk", "dagre"):
+            (work / f"{engine}.mmd").write_text(f"---\nconfig:\n  layout: {engine}\n---\n" + graph)
+        rc, out = sh("bash", RENDER, "--format", "svg", "--out", "layout", "default.mmd", "elk.mmd", "dagre.mmd", cwd=work)
+        default, elk, dagre = edge_paths("default"), edge_paths("elk"), edge_paths("dagre")
+        check("a flowchart with no layout setting is laid out by ELK, with nothing extra installed",
+              rc == 0 and len(default) == 6 and default == elk)
+        check("`layout: dagre` switches a diagram to the other engine", len(dagre) == 6 and dagre != default)
+        check("ELK draws right-angled edges and Dagre curved ones",
+              not any("C" in d for d in default) and all("C" in d for d in dagre))
+        rc, out = sh(sys.executable, LINT, "dagre.mmd", cwd=work)
+        check("a Dagre-laid diagram is measured like any other", "5 node(s), 6 edge(s)" in out)
+
         # ----- render-all.sh: standalone sources and blocks embedded in Markdown -----
         tree = work / "architecture"
         (tree / "drivers" / "diagrams").mkdir(parents=True)

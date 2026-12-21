@@ -91,7 +91,7 @@ at the actual image. Walk this checklist explicitly and state the result:
 
 **Legibility / crossings**
 - Count edge crossings. If any crossing is avoidable by reordering nodes, changing direction,
-  grouping into a subgraph, routing a hub, or switching to ELK layout — do it and re-render.
+  grouping into a subgraph, routing a hub, or switching the layout engine — do it and re-render.
 - No element overlaps another element or an edge label.
 - No edge passes *through* an unrelated node.
 - Text is large enough to read at 100 %; nothing clipped at the image edge.
@@ -550,9 +550,12 @@ are dashed `<<…>>` dependencies, and there are no avoidable crossings — iter
   parent context diagram.
 - **No long back-edges.** If an arrow runs against the main direction across the whole diagram,
   reorder nodes or split the diagram.
-- **Optional ELK layout.** After `setup.sh` installs `@mermaid-js/layout-elk`, add
-  `---\nconfig:\n  layout: elk\n---` at the top of a `flowchart` to let ELK route edges with
-  far fewer crossings. Dagre (default) still renders if ELK isn't present.
+- **Two layout engines.** A `flowchart` is laid out by ELK, which the pinned Mermaid includes and
+  uses by default: right-angled edges, nothing to install or set. Adding
+  `---\nconfig:\n  layout: dagre\n---` at the top switches that one diagram to Dagre, the older
+  engine with curved edges. Try it when ELK leaves a crossing or a long detour no reordering
+  removes, and keep it only if `diagramlint.py` then counts fewer defects — its curved edges
+  look different from the rest of the package.
 
 ## Interactive diagram review protocol
 

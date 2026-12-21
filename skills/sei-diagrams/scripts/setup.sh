@@ -28,15 +28,14 @@ if [ ! -f package.json ]; then
   "private": true,
   "description": "Local Mermaid CLI for the sei-diagrams skill",
   "dependencies": {
-    "@mermaid-js/mermaid-cli": "^12.2.0",
-    "@mermaid-js/layout-elk": "^1.0.2"
+    "@mermaid-js/mermaid-cli": "^12.2.0"
   }
 }
 JSON
   echo "  wrote $SKILL_DIR/package.json"
 fi
 
-echo "  installing @mermaid-js/mermaid-cli (+ layout-elk) ... this downloads a headless Chromium once."
+echo "  installing @mermaid-js/mermaid-cli ... this downloads a headless Chromium once."
 if [ -f package-lock.json ]; then
   # The committed lockfile pins the exact renderer versions: same PNGs on every machine and in CI.
   npm ci --no-audit --no-fund

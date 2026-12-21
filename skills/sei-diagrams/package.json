@@ -3,7 +3,6 @@
   "private": true,
   "description": "Local Mermaid CLI for the sei-diagrams skill",
   "dependencies": {
-    "@mermaid-js/mermaid-cli": "^12.2.0",
-    "@mermaid-js/layout-elk": "^13.0.0"
+    "@mermaid-js/mermaid-cli": "^12.2.0"
   }
 }
