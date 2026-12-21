@@ -4,6 +4,33 @@ All notable changes to the `sei-architecture-methodology` plugin. Versions follo
 [SemVer](https://semver.org/); the version lives in `.claude-plugin/plugin.json` and is mirrored in
 `.claude-plugin/marketplace.json` (both places) — `tests/validate.py --self` fails on drift.
 
+## 1.15.4 — 2026-12-22
+
+The Mermaid renderer installs only what it uses. No diagram changes: all 52 example diagrams
+re-render to the baseline.
+
+### Changed
+- `@mermaid-js/layout-elk` is no longer installed. The pinned Mermaid CLI (12.2) never loads it:
+  Mermaid 12 has the ELK layout built in and uses it for every flowchart by default, so a render
+  with the package and one without are byte-identical. The package was 28 MB of the install.
+  Dependabot had proposed moving it to 13.0.0, a version built for Mermaid 13.
+- The renderer needs Node 22.13 or newer, which is what the pinned Mermaid CLI declares; the
+  README, `CLAUDE.md` and `setup.sh` said Node 18. `setup.sh` warns on an older Node, and CI
+  renders on Node 22 instead of 20.
+- `dompurify` 3.4.18 → 3.5.2 in the renderer's lockfile, which clears a high-severity advisory
+  (`npm audit` reports none).
+
+### Fixed
+- The diagram skill said to install `layout-elk` and add `layout: elk` to get ELK routing, with
+  Dagre as the default. It is the other way round: ELK is the default, and `layout: dagre` at
+  the top of a flowchart switches that diagram to Dagre.
+
+### Added
+- Tests that fail when the renderer's packages and the text around them disagree: the fallback
+  `package.json` in `setup.sh`, the Node version in the docs and in CI, and whether a separate
+  ELK package is documented. A render test checks that a flowchart with no layout setting is
+  laid out by ELK and that `layout: dagre` switches engines.
+
 ## 1.15.3 — 2026-11-22
 
 ### Fixed
