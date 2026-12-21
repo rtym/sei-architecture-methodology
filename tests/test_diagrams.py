@@ -576,13 +576,25 @@ check("render-all.sh would render every example PNG — embedded Mermaid blocks 
       listed.returncode == 0 and targets == [d.key for d in diagrams])
 pkg = json.loads((ROOT / "skills/sei-diagrams/package.json").read_text())["dependencies"]
 setup = (ROOT / "skills/sei-diagrams/scripts/setup.sh").read_text()
+import re  # noqa: E402
+
+fallback = re.search(r"<<'JSON'\n(.*?)\nJSON\n", setup, re.DOTALL)
 check("setup.sh's fallback package.json pins the same renderer versions as package.json",
-      all(f'"{name}": "{version}"' in setup for name, version in pkg.items()))
+      fallback is not None and json.loads(fallback.group(1))["dependencies"] == pkg)
 lock = json.loads((ROOT / "skills/sei-diagrams/package-lock.json").read_text())["packages"]
 check("the lockfile satisfies package.json's renderer versions",
       all(lock[f"node_modules/{name}"]["version"].split(".")[0] == version.lstrip("^~").split(".")[0]
           and tuple(map(int, lock[f"node_modules/{name}"]["version"].split(".")))
           >= tuple(map(int, version.lstrip("^~").split("."))) for name, version in pkg.items()))
+
+# A Dependabot bump changes package.json and the lockfile only, so this fails on such a pull
+# request until the text around them is brought along.
+elk_package = "@mermaid-js/layout-elk"
+elk_named = [name for name in ("README.md", "skills/sei-diagrams/SKILL.md", "skills/sei-diagrams/scripts/setup.sh")
+             if "layout-elk" in (ROOT / name).read_text(encoding="utf-8")]
+check("a separate ELK layout package is documented only while the renderer installs one "
+      "(the Mermaid CLI loads none; Mermaid's own ELK is the default flowchart layout)",
+      bool(elk_named) == (elk_package in pkg) and (elk_package in pkg) == (f"node_modules/{elk_package}" in lock))
 
 stems = {e: {Path(d.key).stem for d in by_engine[e]} for e in by_engine}
 check("both examples draw the same set of diagrams, under the same names", stems["mermaid"] == stems["plantuml"])
