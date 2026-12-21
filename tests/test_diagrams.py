@@ -587,8 +587,24 @@ check("the lockfile satisfies package.json's renderer versions",
           and tuple(map(int, lock[f"node_modules/{name}"]["version"].split(".")))
           >= tuple(map(int, version.lstrip("^~").split("."))) for name, version in pkg.items()))
 
-# A Dependabot bump changes package.json and the lockfile only, so this fails on such a pull
+# The renderer needs what its packages declare, and the docs and CI must say the same. A
+# Dependabot bump changes package.json and the lockfile only, so these fail on such a pull
 # request until the text around them is brought along.
+cli = "@mermaid-js/mermaid-cli"
+node_floor = re.fullmatch(r">=(\d+)\.(\d+)\.\d+", lock[f"node_modules/{cli}"].get("engines", {}).get("node", ""))
+check("the pinned Mermaid CLI states the Node version it needs", node_floor is not None)
+if node_floor:
+    major, minor = node_floor.groups()
+    said = {name: (ROOT / name).read_text(encoding="utf-8") for name in
+            ("README.md", "CLAUDE.md", "skills/sei-diagrams/scripts/setup.sh")}
+    check(f"README, CLAUDE.md and setup.sh name Node {major}.{minor}, the version the pinned Mermaid CLI needs",
+          all(re.search(rf"Node(?:\.js)? {major}\.{minor}\b", text) for text in said.values()))
+    workflow = (ROOT / ".github/workflows/tests.yml").read_text(encoding="utf-8")
+    ci_node = re.search(r"node-version: '(\d+)'", workflow)
+    check("CI renders on a Node version the pinned Mermaid CLI supports",
+          ci_node is not None and int(ci_node.group(1)) >= int(major))
+    check("setup.sh warns below that Node version instead of failing later",
+          f"a > {major} || (a === {major} && b >= {minor})" in setup)
 elk_package = "@mermaid-js/layout-elk"
 elk_named = [name for name in ("README.md", "skills/sei-diagrams/SKILL.md", "skills/sei-diagrams/scripts/setup.sh")
              if "layout-elk" in (ROOT / name).read_text(encoding="utf-8")]

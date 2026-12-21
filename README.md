@@ -119,7 +119,8 @@ bash skills/sei-diagrams/scripts/setup.sh
 ```
 
 Installs `@mermaid-js/mermaid-cli` locally under the skill and
-downloads a headless Chromium once (~150 MB). Needs Node 18+. The versions are pinned by the
+downloads a headless Chromium once (~150 MB). Needs Node 22.13 or newer, which the pinned
+Mermaid CLI requires. The versions are pinned by the
 committed `package-lock.json`, so every clone renders identically. **PlantUML** (used for true-UML
 use-case diagrams and canonical C4) needs a Java runtime plus PlantUML itself —
 `brew install openjdk plantuml`, or `sudo apt-get install plantuml`;
@@ -528,7 +529,7 @@ pull requests, and on manual dispatch, as four jobs:
 |-----|--------------|-------|
 | `test suite (no renderer)` | `tests/run.sh --quick` — everything but the render smoke test — then builds the Claude app edition and uploads it as the `claude-app-edition` artifact | Python only; finishes in seconds |
 | `test suite (Python 3.9)` | `tests/run.sh --quick` on the Python a stock macOS ships, so a script that needs a newer one is noticed | Python 3.9 only |
-| `full suite (Mermaid renderer)` | `setup.sh` then the complete `tests/run.sh`, which re-renders every Mermaid example diagram against the baseline | Node 20 + a headless Chromium (cached between runs) |
+| `full suite (Mermaid renderer)` | `setup.sh` then the complete `tests/run.sh`, which re-renders every Mermaid example diagram against the baseline | Node 22 + a headless Chromium (cached between runs) |
 | `full suite (PlantUML renderer)` | the complete `tests/run.sh`, which re-renders every PlantUML example diagram against the baseline, then renders every shipped example `.puml` to PNG | PlantUML + a JRE (apt) |
 
 The split keeps feedback fast — only the Mermaid job pays the ~150 MB Chromium download — and a

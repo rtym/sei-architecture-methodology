@@ -12,7 +12,7 @@ bash tests/run.sh            # + render smoke tests and a re-render of every exa
 claude plugin validate .     # the official manifest check
 ```
 
-Toolchain for the full suite: `bash skills/sei-diagrams/scripts/setup.sh` (Node 18+, installs the
+Toolchain for the full suite: `bash skills/sei-diagrams/scripts/setup.sh` (Node 22.13+, installs the
 lockfile-pinned Mermaid CLI + Chromium) and `brew install openjdk plantuml graphviz`.
 
 The scripts and `tests/validate.py` are standard library only and run on **Python 3.9**, the one a

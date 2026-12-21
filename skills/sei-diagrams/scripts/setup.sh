@@ -10,10 +10,16 @@ echo "sei-diagrams setup"
 echo "  skill dir: $SKILL_DIR"
 
 if ! command -v node >/dev/null 2>&1; then
-  echo "ERROR: node is not on PATH. Install Node.js 18+ and retry." >&2
+  echo "ERROR: node is not on PATH. Install Node.js 22.13+ and retry." >&2
   exit 1
 fi
 echo "  node:      $(node -v)"
+# The pinned Mermaid CLI declares Node >= 22.13. On an older Node npm only warns, and the failure
+# comes later as an obscure render error — so say it here.
+if ! node -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a > 22 || (a === 22 && b >= 13) ? 0 : 1)'; then
+  echo "  WARNING: Node $(node -v) is older than 22.13, which the pinned Mermaid CLI requires;" >&2
+  echo "           the install may warn and renders may fail. Update Node.js if they do." >&2
+fi
 
 if command -v mmdc >/dev/null 2>&1; then
   echo "  mmdc is already on PATH ($(command -v mmdc)); installing the lockfile-pinned local copy"
